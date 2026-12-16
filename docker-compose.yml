@@ -1,0 +1,29 @@
+version: "3.9"
+
+services:
+  app:
+    image: python:3.11-slim
+    container_name: notas_app
+    working_dir: /app
+    command: >
+      sh -c "pip install --no-cache-dir flask redis gunicorn &&
+             gunicorn -b 0.0.0.0:8000 app:app"
+    volumes:
+      - ./app:/app
+    environment:
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      BASE_URL: https://notas.mdn.gub.uy
+      SECRET_KEY: cambiaresto_por_una_clave_larga_y_random
+      DEFAULT_TTL_SECONDS: 3600
+    depends_on:
+      - redis
+    ports:
+      - "127.0.0.1:8001:8000"
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    container_name: notas_redis
+    command: redis-server --appendonly no
+    restart: unless-stopped
